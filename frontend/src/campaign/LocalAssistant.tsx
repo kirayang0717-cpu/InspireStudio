@@ -33,7 +33,7 @@ export default function LocalAssistant({brief,tone,venues,accept,copy}:Props){
       setCandidate('');setOrigin('');setProblem('本地文案库未找到适合这项活动的句子。可以手动填写，或切换到本机模型。')
       return
     }
-    review(JSON.stringify({hook:item.hook}),'本地文案库 · '+item.topic+' / '+item.tone+'　匹配词：'+item.matches.join('、'))
+    review(JSON.stringify({hook:item.hook}),'本地文案库 · '+item.topic+' / '+item.tone+'　关联主题：'+item.matches.join('、'))
   }
   function cancel(){
     pending.current?.abort();pending.current=null;setRunning(false)

@@ -21,6 +21,7 @@ function pairs(text:string){
     return letters.slice(1).map((c,i)=>letters[i]+c)
   })
 }
+const phrases=library.map(row=>row[1].split(' '))
 const sets=library.map(row=>new Set(pairs(row[1])))
 const terms=new Set(sets.flatMap(s=>Array.from(s)))
 const weights=new Map(Array.from(terms,key=>[key,Math.log((1+library.length)/(1+sets.filter(s=>s.has(key)).length))+1]))
@@ -28,13 +29,13 @@ export function recommend(b:Brief,tone:Tone,previous:string[]){
   const title=new Set(pairs(b.title)),action=new Set(pairs(b.action))
   const scores=sets.map((tokens,i)=>{
     let score=0
-    const matches:string[]=[]
+    const matches=phrases[i].filter(term=>b.title.includes(term)||b.action.includes(term))
     for(const key of tokens){
       if(!title.has(key)&&!action.has(key))continue
       score+=(weights.get(key)??1)*(title.has(key)?2:1)
-      matches.push(key)
+
     }
-    return {i,score,matches}
+    return {i,score,matches:matches.length?matches:[library[i][0]]}
   }).sort((a,b)=>b.score-a.score)
   const best=scores[0]
   if(!best.score)return null

@@ -7,7 +7,8 @@ test('离线推荐按话题、语气选句，保留来源和命中词',()=>{
   const found=styles.map(tone=>recommend(sample,tone,[]))
   for(const result of found){
     assert.equal(result?.topic,'闲置交换')
-    assert.ok(result.matches.includes('旧物'))
+    assert.ok(result.matches.includes('旧物交换'))
+    assert.ok(!result.matches.includes('物交'))
   }
   assert.equal(new Set(found.map(r=>r?.hook)).size,3)
 })
