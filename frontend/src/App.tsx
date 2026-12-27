@@ -2,6 +2,7 @@ import { allowRouteChange } from './leaveGuard'
 import { useEffect, useRef, useState } from 'react'
 import ConnectionStatus from './ConnectionStatus'
 import './App.css'
+import Campaign from './campaign/Campaign'
 import WritingWorkshop from './WritingWorkshop'
 import VisualWorkshop from './VisualWorkshop'
 import AudioWorkshop from './AudioWorkshop'
@@ -26,6 +27,7 @@ export default function App() {
   }, [])
   const workshop = workshops.find(item => route === `/workshops/${item.id}`)
   const home = route === '/'
+  const campaign = route === '/campaign'
   const connection = route === '/connection'
   return (
     <div className="studio-app">
@@ -34,19 +36,20 @@ export default function App() {
         <a className="brand" href="#/" aria-label="InspireStudio 首页"><span className="brand-mark" aria-hidden="true">✳</span><span>InspireStudio<small>灵感工坊</small></span></a>
         <nav aria-label="主导航">
           <a href="#/" aria-current={home ? 'page' : undefined}>创意首页</a>
+          <a href="#/campaign" aria-current={campaign ? 'page' : undefined}>活动宣传台</a>
           <a href="#/workshops/writing" aria-current={workshop ? 'page' : undefined}>四大工坊</a>
           <a href="#/connection" aria-current={connection ? 'page' : undefined}>系统连接</a>
         </nav>
         <span className="header-note">为每一个灵感，留一扇门</span>
       </header>
       <div id="page-content" ref={main} tabIndex={-1}>
-        {home ? <main className="home-page">
+        {campaign ? <Campaign /> : home ? <main className="home-page">
           <section className="welcome" aria-labelledby="welcome-title">
-            <div className="welcome-copy"><p className="kicker">YOUR IDEAS, BROUGHT TO LIFE</p><h1 id="welcome-title">一点灵感，<br />无限<span>可能。</span></h1><p className="intro">从第一行文字到最后一帧画面，<br />在这里，让创意自然生长。</p><a className="primary-button" href="#/workshops/writing">从文案开始创作 <span aria-hidden="true">↗</span></a><p className="welcome-caption">你的多模态 AI 创意工作台</p></div>
+            <div className="welcome-copy"><p className="kicker">YOUR IDEAS, BROUGHT TO LIFE</p><h1 id="welcome-title">一点灵感，<br />无限<span>可能。</span></h1><p className="intro">从第一行文字到最后一帧画面，<br />在这里，让创意自然生长。</p><a className="primary-button" href="#/campaign">进入活动宣传台 <span aria-hidden="true">↗</span></a><p className="welcome-caption">公寓部活动 · 一次填写，四种表达</p></div>
             <div className="idea-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><span className="art-label">A LITTLE SPARK.</span><div className="art-card card-word">Aa<span>文字的力量</span></div><div className="art-card card-image">◈<span>想象的形状</span></div><div className="art-card card-sound">≋<span>故事的声音</span></div><div className="art-card card-video">▷<span>流动的灵感</span></div><div className="art-center">✳</div><span className="art-bottom">ENDLESS POSSIBILITIES.</span></div>
           </section>
           <section className="workshops" aria-labelledby="workshops-title"><div className="section-heading"><div><p className="kicker">EXPLORE YOUR STUDIO</p><h2 id="workshops-title">今天，想创造点什么？</h2></div><p>四种表达方式，同一个创意起点。</p></div><div className="workshop-grid">{workshops.map((item, i) => <a className={`workshop-card ${item.color}`} href={`#/workshops/${item.id}`} key={item.id}><div className="card-top"><span className="workshop-icon" aria-hidden="true">{item.icon}</span><span className="card-number">0{i + 1} / {item.en}</span></div><h3>{item.name}</h3><p>{item.description}</p><div className="tags">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div><div className="card-bottom">探索工坊<span aria-hidden="true">↗</span></div></a>)}</div></section>
-          <aside className="studio-note"><span aria-hidden="true">✳</span><div><h2>好作品，从一个小小的念头开始。</h2><p>选择一个工坊，开启你的下一次创作。</p></div><span className="phase-label">首页与导航已就绪 · 创作功能逐步开放</span></aside>
+          <aside className="studio-note"><span aria-hidden="true">✳</span><div><h2>好作品，从一个小小的念头开始。</h2><p>选择一个工坊，开启你的下一次创作。</p></div><span className="phase-label">本地优先 · 作品保存在当前浏览器</span></aside>
         </main> : connection ? <><div className="connection-back"><a href="#/">← 返回创意首页</a></div><ConnectionStatus /></> : workshop ? <main className="detail-page"><a className="back-link" href="#/">← 返回创意首页</a><nav className="workshop-tabs" aria-label="工坊导航">{workshops.map(item => <a key={item.id} href={`#/workshops/${item.id}`} aria-current={item.id === workshop.id ? 'page' : undefined}>{item.name}</a>)}</nav>{workshop.id === 'writing' ? <WritingWorkshop /> : workshop.id === 'visual' ? <VisualWorkshop /> : workshop.id === 'audio' ? <AudioWorkshop /> : <VideoWorkshop />}</main> : <main className="detail-page"><h1>这个页面还不存在</h1><a className="primary-button" href="#/">返回首页</a></main>}
       </div>
       <footer className="studio-footer"><span>InspireStudio · 灵感工坊</span><span>让灵感发生，让创作继续。</span><a href="#/connection">查看系统连接 ↗</a></footer>
