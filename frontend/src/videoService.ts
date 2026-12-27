@@ -33,10 +33,13 @@ export function drawVideo(canvas: HTMLCanvasElement, result: VideoResult, second
 }
 // Real-time browser recording. No AI service or microphone is used.
 export async function recordVideo(canvas: HTMLCanvasElement, result: VideoResult, signal: AbortSignal, progress: (seconds: number) => void): Promise<Blob> {
+  return recordFrames(canvas,result.brief.duration,t=>drawVideo(canvas,result,t),signal,progress)
+}
+export async function recordFrames(canvas: HTMLCanvasElement, duration:number, paint:(seconds:number)=>void, signal: AbortSignal, progress: (seconds:number)=>void): Promise<Blob> {
   if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) throw Error('此浏览器不支持视频录制，可使用动画预览与作品保存。')
   const mime = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t => MediaRecorder.isTypeSupported(t))
   if (!mime) throw Error('此浏览器不支持 WebM 导出。')
-  drawVideo(canvas,result,0)
+  paint(0)
   const stream = canvas.captureStream(24)
   try { return await new Promise((resolve,reject) => {
     let timer: ReturnType<typeof setInterval>; let cancelled = false; const chunks: BlobPart[] = []
@@ -48,7 +51,7 @@ export async function recordVideo(canvas: HTMLCanvasElement, result: VideoResult
     recorder.onstop = () => { clean(); if (cancelled) reject(Error('已取消导出。')); else { const blob = new Blob(chunks,{type:mime}); if (blob.size) resolve(blob); else reject(Error('没有录制到视频数据。')) } }
     if (signal.aborted) { reject(Error('已取消导出。')); return }
     signal.addEventListener('abort',abort,{once:true}); recorder.start(1000); const start = performance.now()
-    timer = setInterval(() => { const t = Math.min(result.brief.duration,(performance.now()-start)/1000); drawVideo(canvas,result,t); progress(t); if (t >= result.brief.duration && recorder.state !== 'inactive') recorder.stop() },1000/24)
+    timer = setInterval(() => { const t = Math.min(duration,(performance.now()-start)/1000); paint(t); progress(t); if (t >= duration && recorder.state !== 'inactive') recorder.stop() },1000/24)
   }) } finally { stream.getTracks().forEach(t => t.stop()) }
 }
 
