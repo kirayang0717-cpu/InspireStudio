@@ -4,7 +4,7 @@ import { prompt, readSuggestion, type Brief, type Tone } from './brief'
 import { recommend } from './recommend'
 
 const messages:Record<string,string>={
-  timeout:'超过 60 秒。请检查本机模型是否仍在加载，稍后再试。',
+  timeout:'本次等待已超过 3 分钟，原文未修改。请查看启动窗口，或选用本地文案库。',
   busy:'本机模型正在处理另一条请求，请稍后再试。',
   missing:'没有找到 Qwen2.5 1.5B，请重新运行 Start-Local-AI.cmd 准备模型。',
   engine:'本机模型暂不可用。请检查启动窗口，或使用手动模式。',
@@ -19,6 +19,13 @@ export default function LocalAssistant({brief,tone,venues,accept,copy}:Props){
   const [origin,setOrigin]=useState('')
   const [problem,setProblem]=useState('')
   const [running,setRunning]=useState(false)
+  const [elapsed,setElapsed]=useState(0)
+  useEffect(()=>{
+    if(!running)return
+    const started=performance.now()
+    const id=window.setInterval(()=>setElapsed(Math.floor((performance.now()-started)/1000)),1000)
+    return ()=>window.clearInterval(id)
+  },[running])
   const pending=useRef<AbortController|null>(null)
   useEffect(()=>()=>{pending.current?.abort();pending.current=null},[])
   function review(text:string,source:string){
@@ -43,12 +50,12 @@ export default function LocalAssistant({brief,tone,venues,accept,copy}:Props){
     if(!hosted||pending.current) return
     const task=new AbortController()
     pending.current=task
-    setRunning(true);setOrigin('');setCandidate('');setProblem('');setRaw('')
+    setElapsed(0);setRunning(true);setOrigin('');setCandidate('');setProblem('');setRaw('')
     try{
       const r=await fetch('/api/campaign/suggest',{
         method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({title:brief.title,action:brief.action,tone}),
-        signal:AbortSignal.any([task.signal,AbortSignal.timeout(65000)])
+        signal:AbortSignal.any([task.signal,AbortSignal.timeout(190000)])
       })
       const data=await r.json()
       if(task!==pending.current) return
@@ -72,7 +79,7 @@ export default function LocalAssistant({brief,tone,venues,accept,copy}:Props){
       <span>只编辑宣传语，时间和地点保持不变。</span>
     </div>
     {hosted?<><p>生成时仅将活动名称、参与方式和语气交给本机 Qwen2.5 1.5B。首次加载可能稍慢。</p>
-      {running?<div className="cp-row"><span role="status">正在本机生成…</span><button onClick={cancel}>取消</button></div>:
+      {running?<div className="cp-row"><span role="status">正在本机生成… <span aria-live="off">{elapsed} 秒</span>{elapsed>=30&&<small style={{display:'block'}}>首次加载可能较慢，最多等待 3 分钟。取消后保留原文。</small>}</span><button onClick={cancel}>取消</button></div>:
         <button className="cp-primary" onClick={generate}>{origin.startsWith('本机 Qwen')?'再生成一条':'用本机模型生成'}</button>}</>:
       <p>需要本机生成时，请运行解压目录中的 Start-Local-AI.cmd。也可在下面粘贴模型回复。</p>}
     <button disabled={running} className={hosted?'':'cp-primary'} onClick={offline}>从本地文案库推荐</button>

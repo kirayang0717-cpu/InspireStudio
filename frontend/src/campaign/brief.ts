@@ -31,7 +31,8 @@ export function compile(b: Brief, tone: Tone, oldLocations: string[] = []) {
   const opening = {亲切:'同学们好，欢迎来参加',简洁:'活动通知｜',活泼:'喊上室友，一起来参加'}[tone]
   const notice = [opening + '「' + title + '」', hook, '', '时间　' + when, '地点　' + where, '参与　' + action, '', organizer].join('\n')
   const scenes = [[title,hook], [when,where], [action,organizer]]
-  const narration = opening + title + '。' + hook + '。活动时间，' + when + '。地点，' + where + '。' + action + '。' + organizer + '期待你的到来。'
+  const sentence = (s: string) => /[。！？!?…]$/u.test(s.trim()) ? s.trim() : s.trim()+'。'
+  const narration = sentence(opening+title) + sentence(hook) + '活动时间，' + sentence(when) + '地点，' + sentence(where) + sentence(action) + organizer + '期待你的到来。'
   const stamp = (n: number) => '00:00:' + String(n).padStart(2,'0') + ',000'
   const srt = scenes.map((lines,i) => [String(i+1), stamp(i*5) + ' --> ' + stamp((i+1)*5), ...lines].join('\r\n')).join('\r\n\r\n') + '\r\n'
   return {notice, narration, scenes, srt, poster: {...b}}

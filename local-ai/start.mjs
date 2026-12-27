@@ -8,12 +8,14 @@ import {createInterface} from 'node:readline/promises'
 import {pipeline} from 'node:stream/promises'
 import {Transform} from 'node:stream'
 import {setTimeout as wait} from 'node:timers/promises'
-import {engine,model,origin,serve} from './server.mjs'
+import {engine,model,origin,serve,warmup} from './server.mjs'
 
 const home=process.env.INSPIRE_AI_HOME||'D:\\InspireStudio-AI'
 const bin=join(home,'runtime','ollama.exe')
 const storage=join(home,'models')
-const options={windowsHide:true,env:{...process.env,OLLAMA_HOST:engine,OLLAMA_MODELS:storage,OLLAMA_NO_CLOUD:'1'}}
+const cpu=process.env.INSPIRE_DEVICE!=='auto'
+const options={windowsHide:true,env:{...process.env,OLLAMA_HOST:engine,OLLAMA_MODELS:storage,OLLAMA_NO_CLOUD:'1',OLLAMA_NOPRUNE:'1',
+  ...(cpu?{CUDA_VISIBLE_DEVICES:'-1',OLLAMA_VULKAN:'0'}:{})}}
 const standard=join(process.env.LOCALAPPDATA||'','Programs','Ollama','ollama.exe')
 let daemon,web
 const clean=()=>{if(web)web.close();if(daemon&&!daemon.killed)daemon.kill()}
@@ -89,7 +91,7 @@ async function main(){
     return
   }
   if(process.platform!=='win32'||process.arch!=='x64')throw Error('自动准备脚本适用于 Windows x64。')
-  console.log('InspireStudio  ·  本机 Qwen2.5 1.5B  ·  无需 API Key')
+  console.log('InspireStudio v3  ·  本机 Qwen2.5 1.5B  ·  '+(cpu?'CPU 演示模式':'自动选择设备')+'  ·  无需 API Key')
   console.log('运行目录：'+home+'。仅在首次准备时下载所需文件。')
   if(!existsSync(new URL('../frontend/dist/InspireStudio.html',import.meta.url)))throw Error('缺少构建页面。请完整解压体验包，或在 frontend 目录执行 npm run portable。')
   await freePort(17860);await freePort(11439)
@@ -104,7 +106,7 @@ async function main(){
   daemon=spawn(exe,['serve'],{...options,stdio:['ignore','ignore','inherit']})
   daemon.on('error',e=>{console.error(e.message);process.exit(1)})
   let list
-  for(let i=0;i<60;i++){
+  for(let i=0;i<120;i++){
     if(daemon.exitCode!==null) throw Error('Ollama 启动失败。')
     try{list=await models();break}catch{await wait(500)}
   }
@@ -116,7 +118,14 @@ async function main(){
   }
   web=await serve()
   const url=origin+'/#/campaign'
-  console.log('模型已就绪。点击 AI 协作 → 用本机模型生成。请保留本窗口，结束时按 Ctrl+C。')
+  if(process.argv.includes('--verify')){
+    const {verify}=await import('./verify.mjs')
+    try{await warmup();await verify()}finally{clean()}
+    return
+  }
+  console.log('活动宣传台已启动，正在预加载模型。可先编辑活动信息。请保留本窗口，结束时按 Ctrl+C。')
+  void warmup().then(()=>console.log('模型预加载完成。点击 AI 协作 → 用本机模型生成。'))
+    .catch(e=>console.warn('预加载未完成，点击生成时会再次尝试。',e.message))
   console.log(url)
   const open=spawn(join(process.env.SystemRoot,'System32','rundll32.exe'),['url.dll,FileProtocolHandler',url],{windowsHide:true,stdio:'ignore'})
   open.on('error',()=>console.log('请在浏览器中打开以上链接。'))
