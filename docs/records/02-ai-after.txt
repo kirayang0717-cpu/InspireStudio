@@ -1,0 +1,18 @@
+✔ moving indoors replaces the venue in four outputs without mutating the previous version (2.0875ms)
+✔ rejects silent truncation, empty fields and control characters (0.6701ms)
+✔ a stale venue in a free-text field blocks export even with inserted whitespace (0.3462ms)
+✔ suggestions cannot override factual keys or add typical incentive claims (3.961ms)
+✔ indoor fallback remembers the most recent previous location after repeated moves (0.9164ms)
+✔ poster breaks the action at its comma and preserves every character (0.3419ms)
+✔ 时间：周六来操场不能成为已核实的宣传语 (5.5732ms)
+✔ 奖励：拒绝礼品、赠品和擅自加学分的承诺 (0.51ms)
+✔ 地点：单独的场地与联系方式也被拦截 (0.3473ms)
+✔ 保留有画面感的正常文案，允许使用“一”作量词 (1.0944ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.7128

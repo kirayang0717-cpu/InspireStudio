@@ -1,0 +1,28 @@
+
+> frontend@0.0.0 test:campaign
+> node --test tests/campaign*.test.ts tests/video.test.ts
+
+✔ moving indoors replaces the venue in four outputs without mutating the previous version (2.6217ms)
+✔ rejects silent truncation, empty fields and control characters (1.0547ms)
+✔ a stale venue in a free-text field blocks export even with inserted whitespace (0.5822ms)
+✔ suggestions cannot override factual keys or add typical incentive claims (5.8657ms)
+✔ indoor fallback remembers the most recent previous location after repeated moves (1.9207ms)
+✔ poster breaks the action at its comma and preserves every character (0.3605ms)
+✔ 时间：周六来操场不能成为已核实的宣传语 (5.812ms)
+✔ 奖励：拒绝礼品、赠品和擅自加学分的承诺 (0.5946ms)
+✔ 地点：单独的场地与联系方式也被拦截 (0.4996ms)
+✔ 保留有画面感的正常文案，允许使用“一”作量词 (0.4174ms)
+✔ 离线推荐按话题、语气选句，保留来源和命中词 (6.7327ms)
+✔ 宿舍常用场景均可推荐，未知主题不冒充模型生成 (2.8421ms)
+✔ 不重复当前宣传语，也不使用含旧地点的候选 (0.6697ms)
+✔ validates required input and supported specifications (11.4615ms)
+✔ dimensions and timeline honor ratio duration scenes and boundaries (0.9308ms)
+✔ result keeps generation settings as independent snapshot (0.2433ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 310.3436

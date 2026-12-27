@@ -1,0 +1,66 @@
+✖ 时间：周六来操场不能成为已核实的宣传语 (2.2948ms)
+✖ 奖励：拒绝礼品、赠品和擅自加学分的承诺 (0.5244ms)
+✖ 地点：单独的场地与联系方式也被拦截 (0.3518ms)
+✔ 保留有画面感的正常文案，允许使用“一”作量词 (0.3905ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.0026
+
+✖ failing tests:
+
+test at tests\campaignAi.test.ts:6:1
+✖ 时间：周六来操场不能成为已核实的宣传语 (2.2948ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (project/frontend/tests/campaignAi.test.ts:7:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /时间/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests\campaignAi.test.ts:10:1
+✖ 奖励：拒绝礼品、赠品和擅自加学分的承诺 (0.5244ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (project/frontend/tests/campaignAi.test.ts:11:83)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /奖励|收费/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests\campaignAi.test.ts:13:1
+✖ 地点：单独的场地与联系方式也被拦截 (0.3518ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (project/frontend/tests/campaignAi.test.ts:14:72)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /地点/,
+    operator: 'throws',
+    diff: 'simple'
+  }
