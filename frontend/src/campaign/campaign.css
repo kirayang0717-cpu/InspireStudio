@@ -49,3 +49,12 @@
   .cp-art canvas{max-width:330px}
   .cp-art,.cp-content{gap:12px}
 }
+
+.cp-ai{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;overflow-wrap:anywhere}
+.cp-ai summary{cursor:pointer;font-size:13px;color:#28513c;padding:9px 0}
+.cp-ai-box,.cp-ai-warning{border:1px solid #dae3d4;background:#f1f5eb;padding:15px;border-radius:12px;line-height:1.7}
+.cp-ai-box>p{font-size:16px;font-weight:600;color:#183c2d;margin:4px 0}
+.cp-ai-box span,.cp-ai-box strong,.cp-ai-warning small{font-size:12px;display:block;color:#4b6256}
+.cp-ai-box .cp-actions{margin-top:10px}
+.cp-ai-warning{background:#fff0e6;color:#873721;border-color:#e8c3a8}
+.cp-ai-warning p{color:#73472d}

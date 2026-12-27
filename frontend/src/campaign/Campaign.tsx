@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { compile, fields, prompt, readSuggestion, sample, styles, validate, trackVenue } from './brief'
+import { compile, fields, sample, styles, validate, trackVenue } from './brief'
 import type { Key, Tone } from './brief'
 import { draw, png, themes } from './art'
 import { archive } from './archive'
 import { recordFrames } from '../videoService'
 import { useLeaveGuard } from '../useLeaveGuard'
+import LocalAssistant from './LocalAssistant'
 import './campaign.css'
 
 const tabs = ['群通知', '口播稿', '短视频', 'AI 协作'] as const
@@ -30,8 +31,6 @@ export default function Campaign(){
   const {brief:b,theme,tone,venues,correction}=state
   const [tab,setTab]=useState<typeof tabs[number]>('群通知')
   const [message,setMessage]=useState('')
-  const [raw,setRaw]=useState('')
-  const [suggestion,setSuggestion]=useState('')
   const [second,setSecond]=useState(0)
   const [playing,setPlaying]=useState(false)
   const [busy,setBusy]=useState(false)
@@ -64,7 +63,7 @@ export default function Campaign(){
     window.speechSynthesis?.cancel();setMessage('')
   }
   function update(next: typeof initial){
-    stop();setSuggestion('');setRaw('');setState(next)
+    stop();setState(next)
   }
   function change(key:Key,value:string,noticeChange=correction){
     const history=key==='where'?trackVenue(venues,prior.current,value):venues
@@ -161,14 +160,8 @@ export default function Campaign(){
           <div className="cp-actions">{busy?<button onClick={()=>abort.current?.abort()}>取消录制</button>:<>
             <button onClick={()=>{if(!playing)setSecond(0);setPlaying(!playing)}}>{playing?'停止':'▷ 播放'}</button>
             <button className="cp-primary" onClick={record}>导出 WebM</button></>}</div><p>录制时请保持页面在前台。</p>
-        </>:<>
-          <h2>只润色宣传语</h2><p>将下方指令发给你选用的 AI，再粘贴答复。应用不会自动上传资料。只允许修改宣传语，采纳前请人工核实。</p>
-          <textarea readOnly aria-label="润色指令" value={prompt(b,tone)} />
-          <button onClick={()=>copy(prompt(b,tone))}>复制指令</button>
-          <textarea aria-label="模型回复" placeholder={'粘贴回复，例如 {"hook":"旧物有了新故事"}'} value={raw} onChange={e=>{setRaw(e.target.value);setSuggestion('');setMessage('')}} />
-          <button onClick={()=>{try {setSuggestion(readSuggestion(raw,b,venues));setMessage('已通过格式和常见风险词检查，请核实语义。')} catch(e){setMessage(err(e))}}}>检查建议</button>
-          {suggestion&&<div><p>原文　{b.hook}</p><p>建议　{suggestion}</p><button className="cp-primary" onClick={()=>change('hook',suggestion)}>采纳建议</button></div>}
-        </>}
+        </>:<LocalAssistant key={JSON.stringify([b,tone,venues])} brief={b} tone={tone} venues={venues} copy={copy}
+          accept={text=>{change('hook',text);setMessage('已采纳宣传语。活动事实未修改，请核对各份材料。')}}/>}
       </section>
     </div>
   </main>
