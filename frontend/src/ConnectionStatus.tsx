@@ -19,7 +19,7 @@ export default function ConnectionStatus() {
       setStatus('连接成功 · 后端服务与 SQLite 数据库正常')
     } catch {
       setConnected(false)
-      setStatus('连接失败，请确认后端已启动，然后重试。')
+      setStatus('可选后端暂未连接，仍可使用活动宣传台和本地工坊。')
     } finally {
       setBusy(false)
     }
@@ -32,7 +32,7 @@ export default function ConnectionStatus() {
     <main className="connection-page">
       <p className="eyebrow">INSPIRESTUDIO · 灵感工坊</p>
       <h1>创意，从这里开始。</h1>
-      <p>第一阶段 · 开发环境与基础架构</p>
+      <p>可选后端 · 活动宣传台和本地工坊不依赖此服务</p>
       <section aria-label="系统连接状态">
         <h2>系统连接</h2>
         <p role="status" data-connected={connected}>{status}</p>

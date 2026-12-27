@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "portable": "npm run build && node portable.mjs",
+    "test:campaign": "node --test tests/campaign.test.ts tests/video.test.ts",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
