@@ -1,4 +1,4 @@
-import type { Brief } from './brief.ts'
+import { twoLines, type Brief } from './brief.ts'
 type Pen = CanvasRenderingContext2D
 const palettes = {
   松林: ['#164537','#fbf4d9','#fb7046','#c1e577','#83bb9b'],
@@ -35,7 +35,7 @@ function scene(c:Pen, palette: string[], phase:number) {
   path('M454 733 h51 v93 l-25 -20 -26 20 Z',accent)
   c.save();c.translate(192,630);c.rotate(-.065)
   rect(0,0,386,101,15,accent);rect(21,15,12,71,5,paper);rect(46,15,4,71,2,paper)
-  label(c,'GOOD THINGS',79,65,34,263,ink,800);c.restore()
+  c.textAlign='left';label(c,'GOOD THINGS',82,64,31,235,ink,800);c.restore()
   path('M308 577 C178 500 235 413 264 412 C327 405 342 519 308 577 M310 577 C326 423 451 422 446 467 C445 518 406 540 310 577',ink)
   path('M305 580 Q152 557 164 485 Q224 451 305 580 M314 580 Q408 488 454 538 Q447 595 314 580',mint)
   path('M222 553 H399 L379 636 H241Z',lime);rect(214,539,194,25,8,lime)
@@ -72,9 +72,9 @@ export function draw(canvas: HTMLCanvasElement,b:Brief, theme:Palette, film?:{sc
     const [a,d]=film.scenes[index]
     const lines=Array.from(a)
     if(lines.length>16) {
-      const mid=Math.ceil(lines.length/2)
-      label(c,lines.slice(0,mid).join(''),540,1380,64,960,paper)
-      label(c,lines.slice(mid).join(''),540,1480,64,960,paper)
+      const [first,last]=twoLines(a)
+      label(c,first,540,1380,64,960,paper)
+      label(c,last,540,1480,64,960,paper)
     } else label(c,a,540,1440,84,960,paper)
     label(c,d,540,1630,56,960,paper)
     c.fillStyle=accent;c.fillRect(0,1898,1080*t/15,22)
@@ -89,8 +89,9 @@ export function draw(canvas: HTMLCanvasElement,b:Brief, theme:Palette, film?:{sc
     const y=1000+135*i
     label(c,['时间','地点','参与'][i],110,y,36,98,lime)
     if(key==='action' && Array.from(b.action).length>17) {
-      label(c,Array.from(b.action).slice(0,17).join(''),249,y-18,42,716,paper)
-      label(c,Array.from(b.action).slice(17).join(''),249,y+45,42,716,paper)
+      const [top,bottom]=twoLines(b.action)
+      label(c,top,249,y-18,42,716,paper)
+      label(c,bottom,249,y+45,42,716,paper)
     } else label(c,b[key],249,y,50,716,paper)
     if(i<2) {c.fillStyle=paper+'44';c.fillRect(108,y+48,855,2)}
   }

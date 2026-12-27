@@ -38,3 +38,14 @@
 .cp-content .cp-hint{margin-top:auto;border-top:1px solid var(--line);padding-top:15px}
 @media(max-width:1070px){.cp-grid{grid-template-columns:1fr 1fr}.cp-content{grid-column:1/-1}.cp-content canvas{max-width:260px}}
 @media(max-width:700px){.cp-grid{grid-template-columns:minmax(0,1fr)}.campaign{padding:24px 4%}.cp-head{gap:17px}.cp-strip{align-items:start;flex-direction:column}.cp-strip span{flex:auto}.cp-buttons button{padding:7px}.studio-header nav{font-size:12px;gap:8px;flex-wrap:wrap}.cp-panel{padding:16px}.campaign .cp-actions button{padding:10px 12px}}
+
+@media(min-width:1071px) and (max-height:1000px){
+  .studio-app:has(.campaign) .studio-header{padding-block:13px;min-height:76px}
+  .campaign{padding-top:19px}
+  .campaign h1{font-size:33px;margin:2px 0 4px}
+  .cp-head,.cp-strip{margin-bottom:15px}
+  .cp-panel{padding:18px}
+  .campaign label{margin-bottom:10px}
+  .cp-art canvas{max-width:330px}
+  .cp-art,.cp-content{gap:12px}
+}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { compile, fields, prompt, readSuggestion, sample, styles, validate } from './brief'
+import { compile, fields, prompt, readSuggestion, sample, styles, validate, trackVenue } from './brief'
 import type { Key, Tone } from './brief'
 import { draw, png, themes } from './art'
 import { archive } from './archive'
@@ -9,11 +9,11 @@ import './campaign.css'
 
 const tabs = ['群通知', '口播稿', '短视频', 'AI 协作'] as const
 const storageKey='inspirestudio.campaign.v1'
-const initial={brief:sample,tone:styles[0] as Tone,theme:themes[0],venues:[] as string[]}
+const initial={brief:sample,tone:styles[0] as Tone,theme:themes[0],venues:[] as string[],correction:false}
 function load(){
   try {
     const v=JSON.parse(localStorage.getItem(storageKey) || 'null')
-    if(v && Array.isArray(v.venues) && v.venues.every((x:unknown)=>typeof x==='string') &&
+    if(v && typeof v.correction==='boolean' && Array.isArray(v.venues) && v.venues.every((x:unknown)=>typeof x==='string') &&
       styles.includes(v.tone) && themes.includes(v.theme) && !validate(v.brief,v.venues)) return v as typeof initial
   } catch { /* Storage may be blocked by the browser. */ }
   return initial
@@ -27,7 +27,7 @@ const err=(e:unknown)=>e instanceof Error?e.message:'操作失败，请重试'
 export default function Campaign(){
   const [saved,setSaved]=useState(load)
   const [state,setState]=useState(saved)
-  const {brief:b,theme,tone,venues}=state
+  const {brief:b,theme,tone,venues,correction}=state
   const [tab,setTab]=useState<typeof tabs[number]>('群通知')
   const [message,setMessage]=useState('')
   const [raw,setRaw]=useState('')
@@ -66,9 +66,9 @@ export default function Campaign(){
   function update(next: typeof initial){
     stop();setSuggestion('');setRaw('');setState(next)
   }
-  function change(key:Key,value:string){
-    const history=key==='where'?[...new Set([...venues,prior.current].filter(Boolean))].slice(-12):venues
-    update({...state,brief:{...b,[key]:value},venues:history})
+  function change(key:Key,value:string,noticeChange=correction){
+    const history=key==='where'?trackVenue(venues,prior.current,value):venues
+    update({...state,brief:{...b,[key]:value},venues:history,correction:noticeChange})
   }
   function save(){
     if(!out) return
@@ -79,8 +79,8 @@ export default function Campaign(){
   }
   function move(){
     const venue=b.where==='学生活动中心'?(venues.at(-1)||sample.where):'学生活动中心'
-    prior.current=b.where;change('where',venue);prior.current=venue
-    setMessage('已更新四份预览。请重新导出并替换此前发布的文件。')
+    prior.current=b.where;change('where',venue,true);prior.current=venue
+    setTab('群通知');setMessage('已更新四份预览。请重新导出并替换此前发布的文件。')
   }
   async function copy(value:string){
     try {await navigator.clipboard.writeText(value);setMessage('已复制到剪贴板')}
@@ -98,11 +98,13 @@ export default function Campaign(){
     if(!out||!poster.current) return
     setBusy(true)
     try {
-      const art=await png(poster.current)
+      const snapshot=document.createElement('canvas')
+      draw(snapshot,out.poster,theme)
+      const art=await png(snapshot)
       if(single) download(art,b.title+'-海报.png')
       else {
-        const blob=await archive({'01-群通知.txt':out.notice,'02-海报.png':art,'03-口播稿.txt':out.narration,'04-字幕.srt':out.srt,
-          '05-活动信息.json':JSON.stringify({brief:b,theme,tone},null,2)})
+        const blob=await archive({'01-群通知.txt':correction?correctionText:out.notice,'02-海报.png':art,'03-口播稿.txt':out.narration,'04-字幕.srt':out.srt,
+          '05-活动信息.json':JSON.stringify({brief:b,theme,tone,correction},null,2)})
         download(blob,b.title+'-宣传包.zip')
       }
       setMessage(single?'已请求下载海报':'已请求下载 5 份材料。视频请在短视频页单独导出。')
@@ -117,6 +119,8 @@ export default function Campaign(){
       download(film,b.title+'-竖屏.webm');setMessage('已请求下载无声竖屏视频。')
     }catch(e){setMessage(err(e))}finally{setBusy(false);abort.current=null}
   }
+  const correctionText='【地点变更】'+b.title+'的举办地点已调整为「'+b.where+'」。请以本条通知为准，提醒室友及时查看。\n\n时间　'+b.when+'\n参与　'+b.action+'\n\n'+b.organizer
+  const currentText=out?(tab==='群通知'?(correction?correctionText:out.notice):out.narration):''
   return <main className="campaign">
     <div className="cp-head"><div><p className="cp-eyebrow">CAMPUS STUDIO　/　公寓部</p>
       <h1>活动宣传台</h1><p>填写一次活动信息，通知、海报、口播和短视频同步更新。</p></div>
@@ -145,9 +149,9 @@ export default function Campaign(){
       <section className="cp-panel cp-content">
         <div className="cp-tabs">{tabs.map(v=><button key={v} disabled={busy} aria-pressed={tab===v} onClick={()=>{stop();setTab(v)}}>{v}</button>)}</div>
         {!out?<p>修改左侧信息后即可预览。</p>:tab==='群通知'||tab==='口播稿'?<>
-          <div className="cp-row"><h2>{tab==='群通知'?'宿舍群发布稿':'现场广播稿'}</h2><span>{(tab==='群通知'?out.notice:out.narration).length} 字</span></div>
-          <pre>{tab==='群通知'?out.notice:out.narration}</pre>
-          <div className="cp-actions"><button className="cp-primary" onClick={()=>copy(tab==='群通知'?out.notice:out.narration)}>复制{tab}</button>
+          <div className="cp-row"><h2>{tab==='群通知'?'宿舍群发布稿':'现场广播稿'}</h2>{tab==='群通知'?<button className="cp-link" onClick={()=>{setState({...state,correction:!correction});setMessage('宣传包将使用当前显示的群通知。')}}>{correction?'切换为常规通知':'切换为变更通知'}</button>:<span>{currentText.length} 字</span>}</div>
+          <pre>{currentText}</pre>
+          <div className="cp-actions"><button className="cp-primary" onClick={()=>copy(currentText)}>复制{tab}</button>
           {tab==='口播稿'&&<button onClick={speak}>{speaking?'停止朗读':'▷ 本机试听'}</button>}</div>
           <p className="cp-hint">{tab==='群通知'?'宣传包内含群通知、海报、口播稿、字幕和活动信息。短视频单独导出。':'使用系统语音试听。宣传包保存文字稿，试听音频不会写入视频。'}</p>
         </>:tab==='短视频'?<>

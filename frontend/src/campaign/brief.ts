@@ -56,3 +56,17 @@ export function readSuggestion(raw: string, b: Brief, previous: string[]) {
     [b.where,b.when,b.organizer].some(val => hook.includes(val))) throw Error('建议中出现了活动事实或承诺，请让模型只写宣传语')
   return hook
 }
+
+export function trackVenue(history:string[], from:string, to:string) {
+  const latest=from.trim()
+  const previous=history.filter(v=>v!==latest && v!==to.trim())
+  if (latest && latest!==to.trim()) previous.push(latest)
+  return previous.slice(-12)
+}
+
+export function twoLines(value:string) {
+  const chars=Array.from(value)
+  const cut=chars.findIndex((c,i)=>/[，。！、；]/u.test(c) && i>=chars.length*.35 && i<chars.length*.65)
+  const n=cut<0?Math.ceil(chars.length/2):cut+1
+  return [chars.slice(0,n).join(''),chars.slice(n).join('')]
+}
