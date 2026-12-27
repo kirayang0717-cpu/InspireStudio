@@ -52,8 +52,19 @@ export function readSuggestion(raw: string, b: Brief, previous: string[]) {
   const hook = parsed.hook.trim()
   const issue = validate({...b,hook}, previous)
   if (issue) throw Error(issue)
-  if (/[\d０-９]|[零一二三四五六七八九十两]+[月日号点时元]|免费|奖品|抽奖|赠送|学分|报名费|限额|保证|https?:|[<>]/iu.test(hook) ||
-    [b.where,b.when,b.organizer].some(val => hook.includes(val))) throw Error('建议中出现了活动事实或承诺，请让模型只写宣传语')
+  const compact=(text:string)=>text.normalize('NFKC').replace(/[\p{Z}\p{P}\s]/gu,'')
+  const plain=compact(hook)
+  if (!/[\p{L}]/u.test(plain)) throw Error('请填写有效的宣传语')
+  const risks:string[]=[]
+  if (/(?:星期|礼拜|周)[一二三四五六日天末]|(?:这|本|下|上)周|今天|今日|今晚|今早|明天|明晚|明早|明日|后天|早上|上午|中午|下午|傍晚|晚上|周末|[零一二三四五六七八九十两\d]+[月日号点时]/u.test(plain)||plain.includes(compact(b.when))) risks.push('时间')
+  if (/操场|体育场|运动场|广场|活动中心|教学楼|体育馆|图书馆|食堂|礼堂|宿舍楼|楼下|校门口|门厅|大厅|报告厅/u.test(plain)||
+    [b.where,...previous].some(location=>compact(location).length>1 && plain.includes(compact(location)))) risks.push('地点')
+  if (/礼品|好礼|赠品|礼物|奖品|奖励|抽奖|赠送|学分|领取|领券|红包|补贴|送券|保证|限额|志愿时长/u.test(plain)) risks.push('奖励或承诺')
+  if (/免费|报名费|收费|押金|现金|[零一二三四五六七八九十百千万两\d]+元|¥/u.test(plain)) risks.push('收费')
+  if (/联系|扫码|二维码|微信|加群|电话|https?|www|qq/iu.test(plain)||/[@＠]/u.test(hook)) risks.push('联系方式')
+  if (compact(b.organizer)&&plain.includes(compact(b.organizer))) risks.push('主办方')
+  if (/[\p{N}<>]/u.test(plain) && !risks.length) risks.push('数字或特殊符号')
+  if (risks.length) throw Error('建议涉及'+risks.join('、')+'，请仅描述活动体验。')
   return hook
 }
 
