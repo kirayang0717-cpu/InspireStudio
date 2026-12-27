@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { prompt, readSuggestion, type Brief, type Tone } from './brief'
 
+import { recommend } from './recommend'
+
 const messages:Record<string,string>={
   timeout:'超过 60 秒。请检查本机模型是否仍在加载，稍后再试。',
   busy:'本机模型正在处理另一条请求，请稍后再试。',
@@ -23,6 +25,15 @@ export default function LocalAssistant({brief,tone,venues,accept,copy}:Props){
     setOrigin(source);setCandidate('');setProblem('')
     try {setCandidate(readSuggestion(text,brief,venues))}
     catch(error){setProblem(error instanceof Error?error.message:'无法读取建议，请重试。')}
+  }
+  function offline(){
+    const item=recommend(brief,tone,venues)
+    setRaw('')
+    if(!item){
+      setCandidate('');setOrigin('');setProblem('本地文案库未找到适合这项活动的句子。可以手动填写，或切换到本机模型。')
+      return
+    }
+    review(JSON.stringify({hook:item.hook}),'本地文案库 · '+item.topic+' / '+item.tone+'　匹配词：'+item.matches.join('、'))
   }
   function cancel(){
     pending.current?.abort();pending.current=null;setRunning(false)
@@ -62,8 +73,9 @@ export default function LocalAssistant({brief,tone,venues,accept,copy}:Props){
     </div>
     {hosted?<><p>生成时仅将活动名称、参与方式和语气交给本机 Qwen2.5 1.5B。首次加载可能稍慢。</p>
       {running?<div className="cp-row"><span role="status">正在本机生成…</span><button onClick={cancel}>取消</button></div>:
-        <button className="cp-primary" onClick={generate}>{origin?'再生成一条':'用本机模型生成'}</button>}</>:
+        <button className="cp-primary" onClick={generate}>{origin.startsWith('本机 Qwen')?'再生成一条':'用本机模型生成'}</button>}</>:
       <p>需要本机生成时，请运行解压目录中的 Start-Local-AI.cmd。也可在下面粘贴模型回复。</p>}
+    <button disabled={running} className={hosted?'':'cp-primary'} onClick={offline}>从本地文案库推荐</button>
     {problem&&<div className="cp-ai-warning" role="alert">{origin&&<small>{origin}</small>}{problem}
       {raw&&<p>未采纳的回复　{raw.slice(0,160)}</p>}</div>}
     {candidate&&<div className="cp-ai-box" role="status">
@@ -71,7 +83,7 @@ export default function LocalAssistant({brief,tone,venues,accept,copy}:Props){
       <div className="cp-actions"><button className="cp-primary" onClick={()=>accept(candidate)}>采纳建议</button>
         <button onClick={()=>{setCandidate('');setOrigin('');setRaw('')}}>保留原文</button></div>
     </div>}
-    <details open={!hosted||undefined}>
+    <details>
       <summary>查看指令与手动检查</summary>
       <textarea readOnly aria-label="润色指令" value={prompt(brief,tone)} />
       <button onClick={()=>copy(prompt(brief,tone))}>复制指令</button>
